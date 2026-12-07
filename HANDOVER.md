@@ -306,7 +306,11 @@ Note: in `vite dev`, `.env` is only read via `$env/dynamic/private` — plain
   Harmless for browsers (HSTS and the CSP are per-document) but visible to a
   scanner probing an asset URL. Closing it means building the server from
   `build/handler.js` in `server.js` and giving up adapter-node's graceful
-  shutdown and socket activation — judged not worth it so far.
+  shutdown and socket activation — judged not worth it so far. On
+  `linkbank.no` the reverse proxy (Nginx Proxy Manager) sets HSTS on every
+  response instead, and strips the app's copy with
+  `proxy_hide_header Strict-Transport-Security;` so only one goes out —
+  see DOCKER.md §"Security headers" and `CLAUDE.md`.
 - `npm audit` still reports `@sveltejs/kit` and `cookie` advisories that only
   clear on SvelteKit 3 (a major upgrade). `npm audit --omit=dev` is clean, so
   nothing shipped in the image is affected — but the upgrade is worth doing on

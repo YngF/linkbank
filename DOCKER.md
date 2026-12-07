@@ -63,10 +63,26 @@ sits on an apex domain whose subdomains are not all https**, turn the
 subdomain part off (`HSTS_INCLUDE_SUBDOMAINS=false`), because browsers honour
 it for the full year. `HSTS_MAX_AGE=0` disables the header entirely.
 
-Note that static files (`/favicon.ico`, `/_app/immutable/*`) are served before
-the app's hook runs and so carry no headers. That is harmless for browsers —
-HSTS and the CSP are per-document and come from the page itself — but a
-scanner probing an asset URL directly will see nothing there.
+Note that static files (`/favicon.ico`, `/_app/immutable/*`, `/theme-init.js`)
+are served before the app's hook runs and so carry no headers. That is harmless
+for browsers — HSTS and the CSP are per-document and come from the page itself
+— but a scanner probing an asset URL directly will see nothing there, and will
+usually report HSTS as missing for the whole site on that basis.
+
+**If your reverse proxy also sets HSTS**, let it win and turn the app's off,
+rather than running both. nginx's `add_header` appends instead of replacing, so
+app routes end up with two `Strict-Transport-Security` headers, and browsers
+honour only the first (RFC 6797) — which is the app's, shadowing whatever the
+proxy sends. Either set `HSTS_MAX_AGE=0` on the container, or strip the app's
+copy at the proxy. In Nginx Proxy Manager that is one line in the proxy host's
+**Advanced** box:
+
+```nginx
+proxy_hide_header Strict-Transport-Security;
+```
+
+Letting the proxy own it has the advantage of covering the static files too.
+That is how `linkbank.no` itself is set up.
 
 The CSP is same-origin throughout (`default-src 'self'`): LinkBank fetches and
 caches favicons server-side rather than calling a third-party icon service, so
