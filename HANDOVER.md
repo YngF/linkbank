@@ -5,7 +5,7 @@ up LinkBank exactly where the previous work left off. Read this first, then skim
 `README.md` and `DOCKER.md`. (`WINDOWS_DEV.md` is historical — development
 moved to Debian/bash in October 2026.)
 
-**Current version:** `1.9.0` · **Image:** `yngf73/linkbank` (Docker Hub) ·
+**Current version:** `1.10.0` · **Image:** `yngf73/linkbank` (Docker Hub) ·
 **Repo:** `github.com/YngF/linkbank` · **Live instance:** runs as a container on
 a TrueNAS box, exposed at `https://linkbank.no`.
 
@@ -189,7 +189,11 @@ optional "+ VAT" percentage; amounts always formatted `da-DK`, e.g.
 never link-checked, and asks before you follow it (Cancel / Proceed /
 Reactivate and proceed) · **Copy to clipboard** on the note viewer (falls
 back to a textarea + `execCommand` when `navigator.clipboard` is missing or
-blocked, e.g. a plain-http LAN instance).
+blocked, e.g. a plain-http LAN instance) · **security headers** set by the app
+itself — a same-origin CSP (`svelte.config.js`, SvelteKit nonces its own inline
+scripts), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`,
+and HSTS when `ORIGIN` is https (`src/hooks.server.ts`) · the container runs as
+the unprivileged `node` user (uid 1000).
 
 ---
 
@@ -295,12 +299,16 @@ Note: in `vite dev`, `.env` is only read via `$env/dynamic/private` — plain
   is in `docs/dockerhub-overview.md` (paste it into the Docker Hub UI on change).
 - More modules are easy now (unit converter, QR generator, notes scratchpad…) —
   follow the §4 recipe.
+- `npm audit` still reports `@sveltejs/kit` and `cookie` advisories that only
+  clear on SvelteKit 3 (a major upgrade). `npm audit --omit=dev` is clean, so
+  nothing shipped in the image is affected — but the upgrade is worth doing on
+  its own branch at some point.
 
 ---
 
 ## 10. How to start the next session
 
 Tell the new Claude: *"This is LinkBank — read `CLAUDE.md`, `HANDOVER.md` and
-the repo. Current version 1.9.0. Here's what I want next: …"* Then hand it the
+the repo. Current version 1.10.0. Here's what I want next: …"* Then hand it the
 repo so it can read the actual code before changing anything. On a fresh
 machine, work through the checklist in `CLAUDE.md` first.

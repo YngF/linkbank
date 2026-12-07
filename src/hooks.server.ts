@@ -1,4 +1,4 @@
-import { type Handle, redirect } from '@sveltejs/kit';
+import { type Handle, type RequestEvent } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { runMigrations } from '$lib/server/db/migrate';
 import { validateSession, needsSetup, sessionCookieName } from '$lib/server/auth';
@@ -22,6 +22,34 @@ async function init() {
 
 const AUTH_PATHS = new Set(['/login', '/setup', '/register']);
 
+/**
+ * Security headers set on every response LinkBank sends.
+ *
+ * The Content-Security-Policy itself is configured in `svelte.config.js` so
+ * SvelteKit can nonce its own inline scripts; these are the rest.
+ *
+ * HSTS only goes out over https — `event.url` follows ORIGIN, so a LAN
+ * instance served over plain http never tells a browser to pin https and lock
+ * itself out. `includeSubDomains` is deliberately left off: the apex domain of
+ * a self-hosted instance may serve other things.
+ */
+function securityHeaders(headers: Headers, event: RequestEvent) {
+  headers.set('X-Frame-Options', 'DENY'); // paired with CSP frame-ancestors
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (event.url.protocol === 'https:') {
+    headers.set('Strict-Transport-Security', 'max-age=31536000');
+  }
+}
+
+/** A redirect that still carries the security headers (SvelteKit's thrown
+ *  `redirect()` bypasses anything we would do to the response here). */
+function guardedRedirect(event: RequestEvent, location: string): Response {
+  const headers = new Headers({ location });
+  securityHeaders(headers, event);
+  return new Response(null, { status: 303, headers });
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
   if (!migrated) migrated = init();
   await migrated;
@@ -41,15 +69,17 @@ export const handle: Handle = async ({ event, resolve }) => {
     // No session: send to first-run setup if the instance has no admin yet,
     // otherwise to login. Auth pages themselves stay reachable.
     if (await needsSetup()) {
-      if (path !== '/setup') throw redirect(303, '/setup');
+      if (path !== '/setup') return guardedRedirect(event, '/setup');
     } else if (!isAuthPage) {
-      throw redirect(303, '/login');
+      return guardedRedirect(event, '/login');
     }
   } else if (user && isAuthPage) {
     // Already signed in — no reason to see login/setup.
-    throw redirect(303, '/');
+    return guardedRedirect(event, '/');
   }
 
   // API routes enforce their own 401 via respond.handle(); pages are guarded above.
-  return resolve(event);
+  const response = await resolve(event);
+  securityHeaders(response.headers, event);
+  return response;
 };

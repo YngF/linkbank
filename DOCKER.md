@@ -23,6 +23,21 @@ Update to a newer version later:
 docker compose pull && docker compose up -d
 ```
 
+#### Upgrading to 1.10.0 or later: the container no longer runs as root
+
+From **1.10.0** the image runs as the unprivileged `node` user (uid/gid 1000)
+instead of root. A fresh install needs nothing — Docker creates `./data` with
+the right owner. An **existing** install has a data directory owned by root,
+which uid 1000 cannot write, so chown it once on the host before pulling:
+
+```bash
+chown -R 1000:1000 ./data
+```
+
+For a named volume (`-v linkbank-data:/app/data`) or a host path elsewhere,
+point the command at that path instead. Symptom if you skip it: the container
+starts and then dies with `SQLITE_CANTOPEN` on the database file.
+
 ### docker run (one-off)
 
 ```bash
@@ -34,6 +49,20 @@ docker run -d --name linkbank \
   -e HOST_HEADER=x-forwarded-host \
   yngf73/linkbank:latest
 ```
+
+### Security headers
+
+LinkBank sets its own `Content-Security-Policy`, `X-Frame-Options: DENY`,
+`X-Content-Type-Options` and `Referrer-Policy` on every response, so a reverse
+proxy does not have to add them. `Strict-Transport-Security` is sent only when
+`ORIGIN` is an `https://` URL — a LAN instance on plain http never tells a
+browser to pin https and lock itself out.
+
+The CSP is same-origin throughout (`default-src 'self'`): LinkBank fetches and
+caches favicons server-side rather than calling a third-party icon service, so
+nothing needs to be allow-listed. If you put a custom background image or other
+assets behind a different host, you will need to widen `img-src` in
+`svelte.config.js` and rebuild.
 
 ### Key environment variables
 

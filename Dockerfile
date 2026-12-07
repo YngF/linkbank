@@ -22,7 +22,6 @@ ENV NODE_ENV=production
 
 # Data (the SQLite file) lives on a mounted volume so it survives upgrades.
 ENV DATABASE_PATH=/app/data/linkbank.db
-VOLUME /app/data
 
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
@@ -31,6 +30,23 @@ COPY --from=builder /app/package.json ./package.json
 # with no TLS env it's an exact pass-through to the stock adapter server.
 COPY --from=builder /app/server.js ./server.js
 COPY --from=builder /app/healthcheck.js ./healthcheck.js
+
+# Run as the unprivileged `node` user (uid/gid 1000) that the base image ships,
+# so a flaw in the app isn't a flaw with root behind it.
+#
+# UPGRADING: the mounted data directory on the HOST has to be writable by
+# uid 1000, or the app can't open its database. On an existing install, run
+# this once on the host before pulling this image:
+#
+#   chown -R 1000:1000 /path/to/your/linkbank/data
+#
+# (See DOCKER.md. A fresh `docker compose up` creates ./data already owned
+# correctly, so only existing installs need the chown.)
+RUN mkdir -p /app/data && chown -R node:node /app
+# Declared after the chown: a VOLUME line freezes that path, so anything a later
+# RUN writes there is thrown away.
+VOLUME /app/data
+USER node
 
 EXPOSE 3000
 # SvelteKit's node adapter needs ORIGIN for correct URLs behind a proxy;

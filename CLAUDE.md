@@ -5,8 +5,16 @@ file is the short "how we work + where we left off" layer on top of it.
 
 ## Where we left off
 
-- **Version 1.9.0**, tagged, built and **deployed** to the live instance at
+- **Version 1.10.0**, tagged, built and **deployed** to the live instance at
   <https://linkbank.no>. `main` is clean and pushed; nothing is in flight.
+- 1.10.0 is a security pass, prompted by an aikido.dev scan of linkbank.no:
+  app-set security headers (same-origin CSP in `svelte.config.js`,
+  `X-Frame-Options`/`X-Content-Type-Options`/`Referrer-Policy`, HSTS only when
+  `ORIGIN` is https — see `securityHeaders()` in `src/hooks.server.ts`), the
+  theme/zoom bootstrap moved out of `app.html` into `static/theme-init.js` so
+  `script-src` can stay `'self'`, GitHub Actions pinned to commit SHAs with
+  `persist-credentials: false`, the container runs as uid 1000, vite patched,
+  and the personal `import/*.json` bookmark dumps dropped from the repo.
 - Recent work (1.7.2 → 1.9.0): custom web-search URL (SearXNG),
   copy-note-to-clipboard button,
   deactivatable bookmarks (dimmed, skipped by
@@ -115,6 +123,19 @@ Things not in git, so they must be recreated or copied over:
 
 ## Gotchas learned recently
 
+- **CSP gotchas**: SvelteKit only nonces scripts *it* generates, so anything
+  inline in `app.html` has to move to `static/` instead. Svelte renders inline
+  `style="…"` attributes (tree indentation, the marquee), which is why
+  `style-src-attr: ['unsafe-inline']` is there. SvelteKit silently drops a
+  `worker-src` directive — the service worker is covered by `default-src`
+  anyway. Every external call (favicons, exchange rates) is server-side, so
+  `connect-src 'self'` is safe; that changes the day something fetches
+  cross-origin from the browser.
+- **The container runs as uid 1000 since 1.10.0.** An existing install's data
+  directory is root-owned and must be chowned on the host before pulling, or
+  the app dies with `SQLITE_CANTOPEN`. The TrueNAS path is
+  `/mnt/Containers/data/linkbank`; the deploy API key is APPS_WRITE-only, so
+  the chown cannot be done from here.
 - **Number formatting is a fixed locale on purpose** (`da-DK` in
   `CurrencyConverter.svelte`: `39.169,19`). `nb-NO` uses a space for
   thousands, and Brave's anti-fingerprinting ("farbling") makes
