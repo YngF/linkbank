@@ -5,8 +5,18 @@ file is the short "how we work + where we left off" layer on top of it.
 
 ## Where we left off
 
-- **Version 1.10.0**, tagged, built and **deployed** to the live instance at
+- **Version 1.10.1**, tagged, built and **deployed** to the live instance at
   <https://linkbank.no>. `main` is clean and pushed; nothing is in flight.
+- 1.10.1 follows the rescan: HSTS now defaults to
+  `max-age=31536000; includeSubDomains` (opt out with
+  `HSTS_INCLUDE_SUBDOMAINS=false`; browsers honour it for the full year, so it
+  matters on an apex domain). Aikido does not document what its HSTS check
+  wants and the header was demonstrably present already, so this may or may
+  not clear it. The remaining "exposed secret" is a dead Roundcube logout
+  token in `import/yngvef-links.json`, deleted from `main` but present from
+  the initial commit (12862df) onwards — clearing it would mean rewriting all
+  36 commits and breaking every tag and Release, so it is marked ignored in
+  Aikido instead (their own advice for a harmless key).
 - 1.10.0 is a security pass, prompted by an aikido.dev scan of linkbank.no:
   app-set security headers (same-origin CSP in `svelte.config.js`,
   `X-Frame-Options`/`X-Content-Type-Options`/`Referrer-Policy`, HSTS only when

@@ -5,7 +5,7 @@ up LinkBank exactly where the previous work left off. Read this first, then skim
 `README.md` and `DOCKER.md`. (`WINDOWS_DEV.md` is historical — development
 moved to Debian/bash in October 2026.)
 
-**Current version:** `1.10.0` · **Image:** `yngf73/linkbank` (Docker Hub) ·
+**Current version:** `1.10.1` · **Image:** `yngf73/linkbank` (Docker Hub) ·
 **Repo:** `github.com/YngF/linkbank` · **Live instance:** runs as a container on
 a TrueNAS box, exposed at `https://linkbank.no`.
 
@@ -192,7 +192,9 @@ back to a textarea + `execCommand` when `navigator.clipboard` is missing or
 blocked, e.g. a plain-http LAN instance) · **security headers** set by the app
 itself — a same-origin CSP (`svelte.config.js`, SvelteKit nonces its own inline
 scripts), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`,
-and HSTS when `ORIGIN` is https (`src/hooks.server.ts`) · the container runs as
+and HSTS when `ORIGIN` is https, `max-age=31536000; includeSubDomains` by
+default and tunable with `HSTS_MAX_AGE`/`HSTS_INCLUDE_SUBDOMAINS`
+(`src/hooks.server.ts`) · the container runs as
 the unprivileged `node` user (uid 1000).
 
 ---
@@ -299,6 +301,12 @@ Note: in `vite dev`, `.env` is only read via `$env/dynamic/private` — plain
   is in `docs/dockerhub-overview.md` (paste it into the Docker Hub UI on change).
 - More modules are easy now (unit converter, QR generator, notes scratchpad…) —
   follow the §4 recipe.
+- Static files (`/favicon.ico`, `/_app/immutable/*`) are served by
+  adapter-node *before* `handle` runs, so they carry no security headers.
+  Harmless for browsers (HSTS and the CSP are per-document) but visible to a
+  scanner probing an asset URL. Closing it means building the server from
+  `build/handler.js` in `server.js` and giving up adapter-node's graceful
+  shutdown and socket activation — judged not worth it so far.
 - `npm audit` still reports `@sveltejs/kit` and `cookie` advisories that only
   clear on SvelteKit 3 (a major upgrade). `npm audit --omit=dev` is clean, so
   nothing shipped in the image is affected — but the upgrade is worth doing on
@@ -309,6 +317,6 @@ Note: in `vite dev`, `.env` is only read via `$env/dynamic/private` — plain
 ## 10. How to start the next session
 
 Tell the new Claude: *"This is LinkBank — read `CLAUDE.md`, `HANDOVER.md` and
-the repo. Current version 1.10.0. Here's what I want next: …"* Then hand it the
+the repo. Current version 1.10.1. Here's what I want next: …"* Then hand it the
 repo so it can read the actual code before changing anything. On a fresh
 machine, work through the checklist in `CLAUDE.md` first.
