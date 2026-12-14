@@ -5,8 +5,13 @@ file is the short "how we work + where we left off" layer on top of it.
 
 ## Where we left off
 
-- **Version 1.10.1**, tagged, built and **deployed** to the live instance at
+- **Version 1.10.2**, tagged, built and **deployed** to the live instance at
   <https://linkbank.no>. `main` is clean and pushed; nothing is in flight.
+- 1.10.2: dialogs can no longer outgrow the viewport. The scrim pads top *and*
+  bottom by 12vh and `.dialog` is `max-height: 100%` + column flex, so `.body`
+  scrolls while the title and footer stay put. Prompted by long notes in the
+  View note popover, but `.body` is shared, so every dialog gained it — Edit
+  bookmark used to run off-screen on a short window too.
 - 1.10.1 closed out the aikido.dev scan — **all eight findings clear**. HSTS
   now defaults to `max-age=31536000; includeSubDomains` (opt out with
   `HSTS_INCLUDE_SUBDOMAINS=false`, or `HSTS_MAX_AGE=0` to drop it entirely;

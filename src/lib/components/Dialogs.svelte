@@ -355,17 +355,27 @@
   .scrim {
     position: fixed; inset: 0; z-index: 70;
     background: oklch(10% 0 0 / 0.55); backdrop-filter: blur(3px);
-    display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh;
+    display: flex; align-items: flex-start; justify-content: center;
+    /* Equal padding top and bottom: the dialog's `max-height: 100%` resolves
+       against what's left, so it can never grow past the gap above it. */
+    padding-top: 12vh; padding-bottom: 12vh;
   }
   .dialog {
     width: min(520px, 92vw);
+    max-height: 100%;
+    /* Column flex so the title and footer keep their size and `.body` is the
+       part that scrolls when the content (a long note) doesn't fit. */
+    display: flex; flex-direction: column;
     background: var(--bg-raised); border: 1px solid var(--line);
     border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden;
     animation: pop 0.13s var(--ease);
   }
   @keyframes pop { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
-  h2 { font-size: 15px; font-weight: 600; padding: 14px 16px; border-bottom: 1px solid var(--line-soft); }
-  .body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 15px; font-weight: 600; padding: 14px 16px; border-bottom: 1px solid var(--line-soft); flex: none; }
+  /* min-height: 0 lets this flex item shrink below its content height,
+     which is what makes overflow-y actually scroll instead of stretching
+     the dialog. */
+  .body { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; }
   label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-mute); font-weight: 600; }
   input, textarea {
     background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md);
@@ -412,7 +422,7 @@
     text-transform: none; letter-spacing: normal; font-weight: 500;
   }
   .link-btn:hover { text-decoration: underline; }
-  .foot { padding: 12px 16px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-panel); }
+  .foot { padding: 12px 16px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-panel); flex: none; }
   .btn {
     height: 30px; padding: 0 12px; border-radius: var(--r-md); font-size: 13px; font-weight: 520;
     border: 1px solid var(--line); background: var(--bg-raised); color: var(--text-dim);
