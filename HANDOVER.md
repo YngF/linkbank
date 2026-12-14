@@ -5,7 +5,7 @@ up LinkBank exactly where the previous work left off. Read this first, then skim
 `README.md` and `DOCKER.md`. (`WINDOWS_DEV.md` is historical — development
 moved to Debian/bash in October 2026.)
 
-**Current version:** `1.10.2` · **Image:** `yngf73/linkbank` (Docker Hub) ·
+**Current version:** `1.11.0` · **Image:** `yngf73/linkbank` (Docker Hub) ·
 **Repo:** `github.com/YngF/linkbank` · **Live instance:** runs as a container on
 a TrueNAS box, exposed at `https://linkbank.no`.
 
@@ -189,7 +189,8 @@ optional "+ VAT" percentage; amounts always formatted `da-DK`, e.g.
 never link-checked, and asks before you follow it (Cancel / Proceed /
 Reactivate and proceed) · **Copy to clipboard** on the note viewer (falls
 back to a textarea + `execCommand` when `navigator.clipboard` is missing or
-blocked, e.g. a plain-http LAN instance) · **security headers** set by the app
+blocked, e.g. a plain-http LAN instance) — reachable from a plain link's
+context menu too, whenever that link carries notes · **security headers** set by the app
 itself — a same-origin CSP (`svelte.config.js`, SvelteKit nonces its own inline
 scripts), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`,
 and HSTS when `ORIGIN` is https, `max-age=31536000; includeSubDomains` by
@@ -321,6 +322,6 @@ Note: in `vite dev`, `.env` is only read via `$env/dynamic/private` — plain
 ## 10. How to start the next session
 
 Tell the new Claude: *"This is LinkBank — read `CLAUDE.md`, `HANDOVER.md` and
-the repo. Current version 1.10.2. Here's what I want next: …"* Then hand it the
+the repo. Current version 1.11.0. Here's what I want next: …"* Then hand it the
 repo so it can read the actual code before changing anything. On a fresh
 machine, work through the checklist in `CLAUDE.md` first.

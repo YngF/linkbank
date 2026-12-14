@@ -5,8 +5,17 @@ file is the short "how we work + where we left off" layer on top of it.
 
 ## Where we left off
 
-- **Version 1.10.2**, tagged, built and **deployed** to the live instance at
+- **Version 1.11.0**, tagged, built and **deployed** to the live instance at
   <https://linkbank.no>. `main` is clean and pushed; nothing is in flight.
+- 1.11.0: a plain link's context menu offers **View note** when the bookmark
+  has notes (`b.notes?.trim()`), not just note/memo cards. Folder loads already
+  decrypt notes, so this is client-only. The note-view dialog now also carries
+  `linkIgnore`/`deactivated` — its Edit button used to hardcode them to
+  `false`, which would have cleared both flags on save now that plain links
+  reach the viewer. Populate them at **all three** call sites (`FolderView`,
+  `tag/[id]`, `Search`) if you add a fourth.
+  - No tile marker says a link has a note; you have to right-click. Deliberate
+    (it would change how every folder looks) — revisit if it feels hidden.
 - 1.10.2: dialogs can no longer outgrow the viewport. The scrim pads top *and*
   bottom by 12vh and `.dialog` is `max-height: 100%` + column flex, so `.body`
   scrolls while the title and footer stay put. Prompted by long notes in the

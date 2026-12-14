@@ -45,6 +45,8 @@
       notes: b.notes ?? '',
       url: b.url,
       branchId: b.branch_id,
+      linkIgnore: !!b.link_ignore,
+      deactivated: !!b.is_deactivated,
       tags: tagNames(b)
     });
   }
@@ -89,6 +91,9 @@
     ui.openMenu(e.clientX, e.clientY, [
       { label: 'Open', run: () => window.open(b.url, '_blank', 'noopener') },
       { label: 'Copy URL', run: () => navigator.clipboard?.writeText(b.url).then(() => ui.toast('URL copied')) },
+      // A plain link can carry notes too. Offer the viewer only when there is
+      // something to read — an empty entry would just open an empty popover.
+      ...(b.notes?.trim() ? [{ label: 'View note', run: () => openNote(b) }] : []),
       { label: 'Edit…', run: () => editBookmark(b) },
       { label: 'Move to folder…', run: () => moveDlg(b) },
       { label: 'Copy to folder…', run: () => copyDlg(b) },

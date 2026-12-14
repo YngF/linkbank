@@ -30,6 +30,7 @@
     if (isNoteUrl(b.url)) {
       ui.openDialog({
         kind: 'note-view', id: b.id, title: b.title, notes: full?.notes ?? '', url: b.url, branchId: b.branch_id,
+        linkIgnore: !!full?.linkIgnore, deactivated: !!full?.deactivated,
         tags: (full?.tags ?? []).map((t: { name: string }) => t.name)
       });
     } else if (b.is_deactivated) {

@@ -26,7 +26,20 @@ export type Dialog =
       tags: string[];
     }
   | { kind: 'bookmark-deactivated'; id: number; title: string; url: string }
-  | { kind: 'note-view'; id: number; title: string; notes: string; url: string; branchId: number; tags: string[] }
+  | {
+      kind: 'note-view';
+      id: number;
+      title: string;
+      notes: string;
+      url: string;
+      branchId: number;
+      // Carried through so the viewer's Edit button can hand the editor the
+      // bookmark's real flags — a plain link with notes reaches this dialog too,
+      // and saving the editor would otherwise clear them.
+      linkIgnore: boolean;
+      deactivated: boolean;
+      tags: string[];
+    }
   | { kind: 'tag-edit'; id: number; name: string; hue: number }
   | { kind: 'folder-new'; parentId: number }
   | { kind: 'folder-rename'; id: number; name: string }

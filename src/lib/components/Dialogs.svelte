@@ -325,7 +325,7 @@
             onclick={() => {
               const d = ui.dialog;
               if (d?.kind === 'note-view')
-                ui.openDialog({ kind: 'bookmark-edit', id: d.id, title: d.title, url: d.url, notes: d.notes, branchId: d.branchId, linkIgnore: false, deactivated: false, tags: d.tags });
+                ui.openDialog({ kind: 'bookmark-edit', id: d.id, title: d.title, url: d.url, notes: d.notes, branchId: d.branchId, linkIgnore: d.linkIgnore, deactivated: d.deactivated, tags: d.tags });
             }}>Edit</button>
         </div>
       {:else}

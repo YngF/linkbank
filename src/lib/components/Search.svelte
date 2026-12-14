@@ -90,6 +90,8 @@
             notes: b.notes ?? '',
             url: b.url,
             branchId: b.branchId,
+            linkIgnore: !!b.linkIgnore,
+            deactivated: !!b.deactivated,
             tags: (b.tags ?? []).map((t: { name: string }) => t.name)
           });
           return;
