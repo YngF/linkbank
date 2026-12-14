@@ -593,6 +593,13 @@
                 <Icon name="alert" size={11} />
               </span>
             {/if}
+            <!-- Kept for deactivated links too: a parked link's note is often the
+                 reason it was parked. Sits opposite the broken badge so both fit. -->
+            {#if b.notes?.trim()}
+              <span class="note-badge" title="Has a note — right-click to view it">
+                <Icon name="note" size={11} />
+              </span>
+            {/if}
             <div class="label">{b.title}</div>
             <div class="meta">{host(b.url)}</div>
           </a>
@@ -695,6 +702,16 @@
   }
 
   /* broken-link warning badge, over the top-right of the favicon */
+  /* Mirrors .broken-badge on the other side of the centred favicon, so a link
+     that is both broken and annotated shows both without them overlapping.
+     Deliberately quiet — it marks content, it isn't a warning. */
+  .note-badge {
+    position: absolute; top: 8px; left: calc(50% - 34px);
+    width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--bg-raised); color: var(--text-dim);
+    box-shadow: 0 0 0 2px var(--bg), 0 1px 3px rgb(0 0 0 / 0.3);
+  }
   .broken-badge {
     position: absolute; top: 8px; right: calc(50% - 34px);
     width: 18px; height: 18px; border-radius: 50%;
@@ -723,6 +740,7 @@
   .grid.list .meta { flex: none; max-width: 260px; margin-left: auto; padding-left: 10px; }
   .grid.list .selcheck { position: static; flex: none; }
   .grid.list .broken-badge { position: static; flex: none; box-shadow: none; }
+  .grid.list .note-badge { position: static; flex: none; box-shadow: none; }
 
   /* keyboard focus ring */
   .tile:focus { outline: none; }

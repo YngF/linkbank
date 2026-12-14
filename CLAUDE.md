@@ -5,7 +5,7 @@ file is the short "how we work + where we left off" layer on top of it.
 
 ## Where we left off
 
-- **Version 1.11.0**, tagged, built and **deployed** to the live instance at
+- **Version 1.11.1**, tagged, built and **deployed** to the live instance at
   <https://linkbank.no>. `main` is clean and pushed; nothing is in flight.
 - 1.11.0: a plain link's context menu offers **View note** when the bookmark
   has notes (`b.notes?.trim()`), not just note/memo cards. Folder loads already
@@ -14,8 +14,12 @@ file is the short "how we work + where we left off" layer on top of it.
   `false`, which would have cleared both flags on save now that plain links
   reach the viewer. Populate them at **all three** call sites (`FolderView`,
   `tag/[id]`, `Search`) if you add a fourth.
-  - No tile marker says a link has a note; you have to right-click. Deliberate
-    (it would change how every folder looks) — revisit if it feels hidden.
+  - 1.11.1 added the tile marker: `.note-badge` mirrors `.broken-badge` on the
+    other side of the centred favicon, so a link that is both broken and
+    annotated shows both. Quiet on purpose (`--bg-raised`/`--text-dim`) — it
+    marks content, not a problem. Kept on deactivated tiles, which dim it via
+    the tile's own `opacity`. Not added to tag pages or search: neither renders
+    tiles or any badge, and their queries don't select `notes`.
 - 1.10.2: dialogs can no longer outgrow the viewport. The scrim pads top *and*
   bottom by 12vh and `.dialog` is `max-height: 100%` + column flex, so `.body`
   scrolls while the title and footer stay put. Prompted by long notes in the
